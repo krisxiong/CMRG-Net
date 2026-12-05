@@ -8,7 +8,7 @@ The model has **0.593 million parameters**. The manuscript evaluates reconstruct
 
 ## Getting started
 
-1. Clone this repository using an authorized GitHub account.
+1. Clone the repository with `git clone https://github.com/krisxiong/CMRG-Net.git`.
 2. Create an isolated Python environment with a CUDA-enabled PyTorch installation. See the [SR setup guide](Ours/README.md) for dependency files and commands.
 3. Obtain the BraTS 2023 [GLI](https://www.synapse.org/Synapse:syn51514105) and [MEN](https://www.synapse.org/Synapse:syn51514106) datasets under their access terms. Prepare metadata and subject-level split files before training.
 4. Start with the `addcs` training group. Use the [workflow guide](Others/pipeline/README.md) to locate reconstruction export and evaluation entry points.
