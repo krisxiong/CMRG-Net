@@ -1,56 +1,14 @@
-# Down/Segmentation — 下游分割验证
+# Downstream tumor segmentation
 
-冻结一个在 **GT T2**（或 GT T1CE+T2）上训练的 MONAI SegResNet，对所有 T2 变体做零样本推理，
-比较 Dice / Surface Dice / HD95 / 检出不变量。协议：**固定权重、不微调**。
+The manuscript evaluates whether reconstructed T2 volumes retain information relevant to tumor delineation. Train a T2-only SegResNet on HR T2, then keep its weights fixed when evaluating HR, interpolated, and SR inputs on the same held-out cases. Results are reported for whole tumor (WT), tumor core (TC), and enhancing tumor (ET) using Dice and HD95.
 
-## 文件
+## Inputs
 
-```
-Down/Segmentation/
-├── train_segmentation.py     # SegResNet 训练（MONAI 标准管线）
-├── eval_downstream.py        # 零样本推理 + 指标 + 配对 Wilcoxon
-└── downstream/
-    ├── seg_data.py           # BraTS 数据索引、MONAI transforms、变体替换
-    ├── seg_inference.py      # 滑窗推理、聚合
-    └── seg_metrics.py        # Dice / Surface Dice / HD95 / FP 体积等
-```
+Prepare BraTS case metadata, annotations, a subject-level split, and spatially aligned reconstruction exports. The data loader in [seg_data.py](downstream/seg_data.py) uses GLI paths by default. Update the cohort and split paths before evaluating MEN. Confirm that every input variant has the same case IDs and orientation.
 
-## 直接运行
+## Entry points
 
-```bash
-cd Down/Segmentation
-source ../../.venv-cmrg/bin/activate
+- [train_segmentation.py](train_segmentation.py) trains the segmenter. Set `--input-mode t2_only --variant gt` for the manuscript's T2-only task. Set the epoch count, patch dimensions, and validation configuration to match the study protocol.
+- [eval_downstream.py](eval_downstream.py) evaluates a trained model. Supply `--checkpoint`, `--variant-root`, and the export names under `--variants`. Use `--split test` for held-out evaluation.
 
-# 1) 训练参考分割器（GT T2 + T1CE）
-python train_segmentation.py --input-mode t1ce_t2 --epochs 50 \
-  --output-root ../../Ours/outputs/downstream/segmentation --tag cmrg_t1ce_t2_gt_50ep
-
-# 2) 零样本评估全部变体
-python eval_downstream.py \
-  --checkpoint ../../Ours/outputs/downstream/segmentation/cmrg_t1ce_t2_gt_50ep/checkpoints/best.ckpt \
-  --input-mode t1ce_t2 --variants gt lr concat addc addcs --split test \
-  --variant-root ../../Ours/outputs/inference/brats1251_exports \
-  --out-dir ../../Ours/outputs/downstream/eval --tag frozen_t1ce_t2
-```
-
-推荐用编排脚本一次跑两种输入设置：`python ../../Others/pipeline/run_downstream.py --mode frozen`。
-
-## 关键参数
-
-| 参数 | 默认 | 说明 |
-|---|---|---|
-| `--input-mode` | t1ce_t2 | `t1ce_t2`（2 通道）或 `t2_only`（1 通道） |
-| `--epochs` | 150（脚本默认；pipeline 传 50） | 统一用 50 |
-| `--patch` | 128 128 96 | 训练采样块 |
-| `--roi` | 128 128 96 | 推理滑窗 ROI |
-| `--batch-size` | 2 | 显存不够降 1 |
-| `--num-workers` | 6 | I/O 瓶颈时上调 |
-| `--variant` | gt | 训练用的 T2 变体；`gt` 以外需配 `--variant-root` |
-| `--split` / `--fold` | 811 / 无 | `811` 指主划分 1001/125/125；PED 用 `5fold --fold 0..4` |
-| `--sw-batch-size` | 2 | 推理批；Pro 6000 可用 8 |
-| `--overlap` | 0.5 | 滑窗重叠 |
-
-输出：`<out-dir>/<tag>/{per_case.csv,summary.csv}`。
-
-> 注意：`downstream/seg_data.py` 通过 `OURS_ROOT` 定位 `Ours/data/metadata` 与划分 CSV，
-> 因此本目录必须与 `Ours/` 同级。
+Check each script's `--help` output for the accepted arguments. This repository does not distribute segmentation checkpoints or BraTS images.
