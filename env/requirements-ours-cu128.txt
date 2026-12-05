@@ -1,0 +1,42 @@
+# 服务器环境：RTX PRO 6000 Blackwell（sm_120）+ Linux
+# Python 3.11
+#
+# 与 Windows 环境的唯一实质差异：torch 必须是 cu128 构建，否则 sm_120 无法运行。
+# 其余版本与 requirements-ours-exact.txt 保持一致。
+
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+
+monai==1.5.2
+numpy==2.4.3
+pandas==3.0.2
+scipy==1.17.1
+scikit-image==0.26.0
+nibabel==5.4.2
+PyYAML==6.0.3
+tqdm==4.67.3
+matplotlib==3.10.8
+tensorboard==2.20.0
+tensorboard-data-server==0.7.2
+lpips==0.1.4
+einops==0.8.2
+fvcore==0.1.5.post20221221
+yacs==0.1.8
+tifffile==2026.3.3
+ImageIO==2.38.1
+python-docx==1.2.0
+segment-anything==1.0
+tabulate==0.10.0
+absl-py==2.5.1
+protobuf==7.36.2
+pillow==13.0.0
+portalocker==4.4.2
+iopath==0.1.10
+
+# 说明：
+# 1) 若 torch 2.11.0+cu128 在目标镜像不可用，退到可用的最高 cu128 版本（≥2.7），
+#    装好后必须做一次数值一致性复核（见 docs/MIGRATION_zh.md 第 1.4 节）。
+# 2) numpy / pandas / scipy 为较新版本，若 Linux 侧无对应 wheel，
+#    允许降级到 numpy>=2.0,<3、pandas>=2.2、scipy>=1.13，但需重跑一次冒烟测试。

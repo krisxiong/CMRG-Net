@@ -1,0 +1,14 @@
+# CMRG 主环境精简依赖（完整版本见 env/requirements-ours-exact.txt）
+# torch / torchvision 单独安装（服务器用 cu128 轮子，见 env/requirements-ours-cu128.txt）
+monai==1.5.2
+numpy==2.4.3
+scipy==1.17.1
+pandas==3.0.2
+nibabel==5.4.2
+scikit-image==0.26.0
+matplotlib==3.10.8
+PyYAML==6.0.3
+tqdm==4.67.3
+tensorboard==2.20.0
+einops==0.8.2
+lpips==0.1.4

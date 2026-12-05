@@ -1,0 +1,17 @@
+defaults:
+  - phase2_mask_preservation_v3.yaml
+
+experiment:
+  name: baseline_edsr3d
+  description: 'Single-modality 3D EDSR baseline (SuperFormer official network_edsr.py, no reference branch).'
+
+data:
+  patch_size:
+  - 64
+  - 64
+  - 64
+
+model:
+  name: external_edsr3d
+  baseline_n_feats: 32
+  baseline_n_resblocks: 8

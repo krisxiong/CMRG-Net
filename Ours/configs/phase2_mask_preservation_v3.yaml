@@ -1,0 +1,300 @@
+experiment:
+  name: phase2_mask_preservation_v3
+  description: 'Candidate only; corrected T2 signal preservation. No v3 training has run.'
+seed: 42
+runtime:
+  device: cuda
+  # 服务器（Pro 6000 + 多核 CPU）建议 12~16；本地 4070 用 6
+  num_workers: 12
+  pin_memory: true
+  persistent_workers: false
+  prefetch_factor: 2
+  keep_on_cpu_keys:
+  - target_lr_native
+  amp: true
+  amp_init_scale: 1024.0
+  cudnn_benchmark: true
+output:
+  root: outputs/runs/phase2_mask_preservation_v3
+  overwrite: false
+  save_every_n_epochs: 5
+  val_every_n_epochs: 5
+  vis_every_n_epochs: 10
+logging:
+  backend: tensorboard
+  log_every_n_steps: 10
+  fixed_visualization_cases: []
+  save_batch_degradation_log: true
+data:
+  dataset_name: brats_adult
+  metadata_csv: data/metadata/brats_adult_full_metadata.csv
+  metadata_stats_path: data/metadata/brats_adult_full_stats.json
+  processed_root: data/processed/brats_adult
+  split_root: data/splits
+  split_file: experiments/splits/BRATS_GLI_1251_1001_125_125_patientgrouped.csv
+  patient_group: adult
+  split: train
+  reference_modality: T1CE
+  reference_primary_modality: T1CE
+  aux_reference_modalities: []
+  target_modality: T2
+  phase1_pretrain_modality: T2
+  reference_source: configured_reference
+  allow_missing_reference_fallback: false
+  preprocessing_mode: externally_preprocessed
+  use_processed_cache: false
+  canonicalize: false
+  resample: false
+  normalize: false
+  use_reference: true
+  orientation: RAS
+  patch_size:
+  - 112
+  - 112
+  - 112
+  lesion_sampling_ratio: 0.5
+  interpolation_mode: trilinear
+  target_spacing:
+  - 1.0
+  - 1.0
+  - 1.0
+  intensity_clip: null
+  use_brain_mask_norm: true
+  edge:
+    method: multiscale
+    recompute: true
+    sigmas:
+    - 0.5
+    - 1.0
+    - 1.5
+    percentile: 99.0
+    gamma: 0.65
+    suppress_brain_boundary_voxels: 6.0
+    lower_percentile: 1.0
+    upper_percentile: 99.0
+  preload: false
+  cache_in_memory: false
+  cache_version: work1_mask_preservation_v3
+  regenerate_cache: false
+  validate_cache_manifest: true
+  disk_cache:
+    enabled: false
+    root: data/processed/_volume_cache
+    mmap_mode: null
+  toy:
+    enabled: false
+    num_cases: 8
+    image_size:
+    - 96
+    - 96
+    - 96
+  force_split_file: true
+  physical_intensity_protocol_v2: false
+  physical_intensity_protocol_v3: true
+  fixed_eval_degradation_v2: true
+model:
+  name: cmrg_lite
+  in_channels: 1
+  base_channels: 28
+  num_scales: 3
+  channel_multipliers:
+  - 1
+  - 2
+  - 3
+  num_blocks_per_scale:
+  - 1
+  - 1
+  - 1
+  bottleneck_heads: 4
+  bottleneck_dim_head: 28
+  window_size:
+  - 2
+  - 4
+  - 4
+  use_reference: true
+  # addcs = CMRG/CMCS（主方法）；addc / concat / target_only 为消融变体
+  fusion_type: addcs
+  reference_input_mode: image_edge
+  use_metadata_film: true
+  use_valid_mask: true
+  metadata_dim: 5
+  metadata_embed_dim: 32
+  dropout: 0.0
+  metadata_film_hidden_dim: 64
+training:
+  phase: phase2
+  epochs: 50
+  batch_size: 1
+  lr: 0.0002
+  weight_decay: 1.0e-05
+  grad_clip_norm: 5.0
+  skip_nonfinite_grads: true
+  optimizer: adamw
+  scheduler:
+    name: cosine
+    warmup_epochs: 0
+    min_lr: 1.0e-06
+  curriculum:
+    enabled: true
+    # 档位、概率与解锁阈值统一由 degradation.clinical_profile 定义
+    # （mild / moderate / severe）；旧的 level_1~level_4 四档配置已移除。
+  degradation:
+    interpolation_mode: trilinear
+    reconstruction_mode: nearest_hold
+    psf_model: sinc_hamming
+    default_slice_thickness_mm: 4.0
+    default_slice_spacing_mm: 4.0
+    use_metadata_physical_profile: false
+    noise_std: 0.0
+    gap_probability: 0.0
+    clinical_profile:
+      enabled: true
+      active_levels:
+      - mild
+      - moderate
+      - severe
+      epoch_thresholds:
+      - 0
+      - 15
+      - 30
+      probabilities:
+        mild: 0.3
+        moderate: 0.5
+        severe: 0.2
+      levels:
+        mild:
+          slice_thickness_mm:
+          - 2.5
+          - 3.0
+          slice_spacing_mm:
+          - 3.0
+          - 3.5
+          rician_sigma:
+          - 0.005
+          - 0.01
+          inplane_enabled: false
+          inplane_blur_sigma:
+          - 0.0
+          - 0.0
+          inplane_scale:
+          - 1.0
+          - 1.0
+        moderate:
+          slice_thickness_mm:
+          - 4.0
+          - 4.0
+          slice_spacing_mm:
+          - 4.0
+          - 5.0
+          rician_sigma:
+          - 0.01
+          - 0.02
+          inplane_enabled: true
+          inplane_blur_sigma:
+          - 0.4
+          - 0.7
+          inplane_scale:
+          - 1.0
+          - 1.2
+        severe:
+          slice_thickness_mm:
+          - 5.0
+          - 6.0
+          slice_spacing_mm:
+          - 5.0
+          - 6.5
+          rician_sigma:
+          - 0.02
+          - 0.04
+          inplane_enabled: true
+          inplane_blur_sigma:
+          - 0.8
+          - 1.2
+          inplane_scale:
+          - 1.2
+          - 1.5
+  selector:
+    mode: max
+    metric_weights:
+      ssim: 0.4
+      gcc: 0.4
+      psnr: 0.2
+  losses:
+    rec_type: charbonnier
+    rec_weight: 1.0
+    ssim_weight: 0.2
+    lesion_weight: 0.0
+    edge_lesion_weight: 0.0
+    gate_sparsity_weight: 0.0
+    confidence_weight: 0.0
+    confidence_local_kernel: 7
+    confidence_lower_quantile: 0.05
+    confidence_upper_quantile: 0.95
+  pretrained_model_checkpoint: ''
+evaluation:
+  inference_mode: sliding_window
+  inference:
+    mode: sliding_window
+    roi_size:
+    - 112
+    - 112
+    - 112
+    overlap: 0.5
+    # 验证期滑窗批大小：Pro 6000 可用 8，本地 4070 用 1~2
+    sw_batch_size: 8
+    blend_mode: gaussian
+    save_gate_maps: false
+  image_metrics:
+  - psnr
+  - ssim
+  - axial_ssim
+  - coronal_ssim
+  - sagittal_ssim
+  - throughplane_ssim
+  - nrmse
+  - gcc
+  - z_grad_mae
+  - z_grad_corr
+  - hfen
+  - mae
+  - lpips
+  - lesion_mae
+  - lesion_psnr
+  - lesion_ssim
+  - lesion_hfen
+  - lesion_z_grad_mae
+  - lesion_z_grad_corr
+  - lesion_shell_mae
+  - lesion_shell_psnr
+  - lesion_shell_ssim
+  - lesion_shell_hfen
+  - lesion_shell_z_grad_mae
+  - lesion_shell_z_grad_corr
+  max_val_cases: 21
+  verbose: true
+  realtime_metrics:
+  - psnr
+  - ssim
+  - foreground_psnr
+  - foreground_ssim
+  - foreground_mae
+  - background_mae
+  patch_validation:
+    enabled: false
+    patch_size: null
+    lesion_centered: true
+  lpips:
+    enabled: false
+    net: alex
+visualization:
+  num_cases: 3
+  slice_percentiles:
+  - 0.5
+  colormap: magma
+  gate_mode: fixed_patch
+  gate_patch_size: null
+  save_debug_single_slice: false
+  save_masked_gate: false
+  save_sliding_window_gate_debug: false
+_config_path: configs/phase2_mask_preservation_v3.yaml
+_config_overrides: []

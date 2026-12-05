@@ -1,0 +1,23 @@
+﻿docopt @ file:///home/conda/feedstock_root/build_artifacts/docopt_1733817844261/work
+importlib_resources @ file:///home/conda/feedstock_root/build_artifacts/importlib_resources_1736252299705/work
+joblib @ file:///home/conda/feedstock_root/build_artifacts/joblib_1748019130050/work
+nibabel @ file:///home/conda/feedstock_root/build_artifacts/nibabel_1734022767841/work
+numpy @ file:///D:/bld/numpy_1707225561314/work/dist/numpy-1.26.4-cp39-cp39-win_amd64.whl#sha256=af5f40857bb7ceb2d3be562fa763863d2f954c104873e89b8ee370f75e047ecf
+packaging @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_packaging_1785888127/work
+pandas @ file:///D:/bld/pandas_1752081728645/work
+pykwalify @ file:///home/conda/feedstock_root/build_artifacts/pykwalify_1753702536347/work
+pyradiomics==3.0.1a1
+python-dateutil @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_python-dateutil_1751104122/work
+pytz @ file:///home/conda/feedstock_root/build_artifacts/pytz_1742920838005/work
+PyWavelets==1.6.0
+ruamel.yaml @ file:///D:/bld/ruamel.yaml_1755625021702/work
+ruamel.yaml.clib @ file:///D:/bld/ruamel.yaml.clib_1728724560529/work
+scikit-learn @ file:///D:/bld/scikit-learn_1736496793625/work/dist/scikit_learn-1.6.1-cp39-cp39-win_amd64.whl#sha256=bb1e08460161bd7b8163df245d711be5c4d65ff892d330db2e71295806b53f85
+scipy @ file:///C:/bld/scipy-split_1716470385682/work/dist/scipy-1.13.1-cp39-cp39-win_amd64.whl#sha256=490e922ef930c40e74290d95915a98295b9059d02849059317bab82ba7810581
+simpleitk @ file:///D:/bld/simpleitk_1750153812195/work/b
+six @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_six_1753199211/work
+threadpoolctl @ file:///home/conda/feedstock_root/build_artifacts/threadpoolctl_1741878222898/work
+trimesh @ file:///home/conda/feedstock_root/build_artifacts/trimesh_1755213658857/work
+typing_extensions @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_typing_extensions_1751643513/work
+tzdata @ file:///home/conda/feedstock_root/build_artifacts/python-tzdata_1742745135198/work
+zipp @ file:///home/conda/feedstock_root/build_artifacts/zipp_1749421620841/work

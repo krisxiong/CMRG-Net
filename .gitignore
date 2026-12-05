@@ -1,0 +1,11 @@
+data/
+outputs/
+runs/
+__pycache__/
+.venv/
+.env
+*.nii
+*.nii.gz
+*.ckpt
+*.pth
+*.pt
